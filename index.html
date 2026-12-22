@@ -1,0 +1,1897 @@
+
+<!-- Copyright (c) 2026 Axolotlism - https://github.com/Axolotlism. All rights reserved. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MC Server Tools — Axolotlism</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --bg-elev: #151821;
+      --card: #181b24;
+      --card-2: #1f2330;
+      --border: #2a2f3d;
+      --border-focus: #10b981;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --accent: #10b981;
+      --accent-light: #34d399;
+      --accent-dim: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --info: #3b82f6;
+      --radius: 10px;
+      --radius-sm: 7px;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      overflow-x: hidden;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    a { color: var(--accent-light); text-decoration: none; transition: color 0.15s; }
+    a:hover { color: #6ee7b7; text-decoration: underline; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #2d3344; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3e465c; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 270px;
+      min-width: 270px;
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-header {
+      padding: 18px 16px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: var(--accent-light); margin-top: 2px; display: inline-block; }
+
+    .sidebar-search {
+      padding: 12px 14px 8px;
+    }
+    .sidebar-search input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .sidebar-search input:focus { border-color: var(--accent); }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 10px 16px;
+    }
+    .nav-cat {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      padding: 12px 10px 6px;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+      margin-bottom: 2px;
+    }
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.04);
+      color: #fff;
+    }
+    .nav-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent-light);
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+    .nav-btn .ico { width: 18px; text-align: center; font-size: 14px; flex-shrink: 0; }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 6px;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* Mobile header */
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 54px;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 35;
+    }
+    .menu-toggle {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 38;
+    }
+    .overlay.show { display: block; }
+
+    /* Main Workspace */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 28px 32px 24px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .workspace { flex: 1; max-width: 1120px; width: 100%; margin: 0 auto; }
+
+    .tool-section { display: none; animation: fadeIn 0.2s ease; }
+    .tool-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .tool-header { margin-bottom: 20px; }
+    .tool-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-light);
+      background: var(--accent-dim);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 2px 9px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+    .tool-header h2 { font-size: 24px; font-weight: 700; color: #fff; letter-spacing: -0.02em; }
+    .tool-header p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    /* Form Controls */
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+    input[type="text"], input[type="number"], input[type="color"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="color"] { height: 38px; padding: 3px; cursor: pointer; }
+    textarea { font-family: var(--font-mono); resize: vertical; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .check-row { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--text); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #292f40; color: #fff; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06251b;
+    }
+    .btn-primary:hover { background: var(--accent-light); border-color: var(--accent-light); color: #041d15; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Code Output */
+    pre.code-out {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #a7f3d0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    /* MC Server List Preview */
+    .mc-server-row {
+      background: #141414;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
+      background-size: 12px 12px;
+      border: 2px solid #2e2e2e;
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+    }
+    .mc-icon-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 4px;
+      background: #23262e;
+      border: 1px solid #3c3c3c;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 24px;
+    }
+    .mc-icon-box img, .mc-icon-box canvas { width: 64px; height: 64px; image-rendering: pixelated; }
+    .mc-motd-body { flex: 1; min-width: 0; line-height: 1.45; }
+    .mc-motd-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+    .mc-motd-name { color: #fff; font-weight: 700; font-size: 15px; }
+    .mc-motd-ping { color: #aaaaaa; font-size: 13px; }
+    .mc-motd-lines { font-size: 14px; color: #aaaaaa; white-space: pre-wrap; word-break: break-word; min-height: 40px; }
+
+    /* Color Palette Chips */
+    .color-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.1s;
+    }
+    .color-chip:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.2); }
+
+    /* Stat Box */
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .stat-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 18px; font-weight: 700; color: #fff; font-family: var(--font-mono); margin-top: 2px; word-break: break-word; }
+    .stat-sub { font-size: 11px; color: var(--accent-light); margin-top: 2px; }
+
+    /* Pills / Alerts */
+    .alert {
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-top: 10px;
+    }
+    .alert-ok { border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.1); color: #6ee7b7; }
+    .alert-err { border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.1); color: #fca5a5; }
+    .alert-warn { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.1); color: #fcd34d; }
+
+    /* Slime / Spawn Grid */
+    .chunk-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
+      max-width: 390px;
+      margin-top: 10px;
+    }
+    .chunk-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      title: "";
+    }
+    .chunk-cell.slime { background: rgba(16,185,129,0.32); border-color: var(--accent); color: #a7f3d0; font-weight: 700; }
+    .chunk-cell.center { outline: 2px solid #f59e0b; outline-offset: -2px; }
+
+    /* Log lines */
+    .log-output {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      max-height: 340px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .log-err { color: #f87171; }
+    .log-warn { color: #fbbf24; }
+    .log-info { color: #93c5fd; }
+    .log-dim { color: #6b7280; }
+
+    /* Main Footer */
+    .main-footer {
+      max-width: 1120px;
+      width: 100%;
+      margin: 28px auto 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #10b981;
+      color: #042117;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .mobile-bar { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: 0; top: 0; bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main { padding: 72px 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Top Bar -->
+  <div class="mobile-bar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="brand-icon" style="width:32px;height:32px;font-size:13px;">MC</div>
+      <span style="font-weight:700;font-size:14px;color:#fff;">MC Server Tools</span>
+    </div>
+    <button class="menu-toggle" id="mobileMenuBtn" aria-label="Toggle menu">☰ Tools</button>
+  </div>
+  <div class="overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-icon">MC</div>
+      <div>
+        <div class="brand-title">MC Server Tools</div>
+        <a href="https://github.com/Axolotlism" target="_blank" rel="noopener noreferrer" class="brand-sub">by Axolotlism</a>
+      </div>
+    </div>
+
+    <div class="sidebar-search">
+      <input type="text" id="toolSearch" placeholder="Search 16 tools..." autocomplete="off" />
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <div class="nav-cat">Server &amp; Config</div>
+      <button class="nav-btn active" data-tool="motd"><span class="ico">🎨</span>MOTD Generator</button>
+      <button class="nav-btn" data-tool="ram"><span class="ico">⚡</span>RAM &amp; Aikar's Flags</button>
+      <button class="nav-btn" data-tool="props"><span class="ico">⚙️</span>server.properties</button>
+      <button class="nav-btn" data-tool="whitelist"><span class="ico">📋</span>Whitelist &amp; Ops JSON</button>
+      <button class="nav-btn" data-tool="icon"><span class="ico">🖼️</span>Server Icon Resizer</button>
+
+      <div class="nav-cat">Commands &amp; Players</div>
+      <button class="nav-btn" data-tool="commands"><span class="ico">💬</span>Tellraw &amp; LuckPerms</button>
+      <button class="nav-btn" data-tool="gradient"><span class="ico">🌈</span>RGB Gradient Gen</button>
+      <button class="nav-btn" data-tool="uuid"><span class="ico">🆔</span>UUID Lookup &amp; Offline</button>
+      <button class="nav-btn" data-tool="give"><span class="ico">⚔️</span>Item /give Builder</button>
+
+      <div class="nav-cat">World &amp; Calculators</div>
+      <button class="nav-btn" data-tool="coords"><span class="ico">🧭</span>Nether &amp; Coords Calc</button>
+      <button class="nav-btn" data-tool="ticks"><span class="ico">⏱️</span>Tick &amp; Time Converter</button>
+      <button class="nav-btn" data-tool="slime"><span class="ico">🟩</span>Chunk &amp; Slime Finder</button>
+      <button class="nav-btn" data-tool="color"><span class="ico">🎯</span>Decimal Color Calc</button>
+
+      <div class="nav-cat">Logs &amp; Diagnostics</div>
+      <button class="nav-btn" data-tool="status"><span class="ico">📡</span>Live Server Status</button>
+      <button class="nav-btn" data-tool="validator"><span class="ico">✅</span>YAML / JSON / TOML</button>
+      <button class="nav-btn" data-tool="logs"><span class="ico">🧹</span>Log &amp; Crash Cleaner</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div><span class="status-dot"></span>100% Client-Side Suite</div>
+      <div style="margin-top:3px;">16 Interactive Utilities</div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <div class="workspace">
+
+      <!-- 1. MOTD Generator -->
+      <section class="tool-section active" id="tool-motd">
+        <div class="tool-header">
+          <span class="tool-badge">Server &amp; Config</span>
+          <h2>MOTD Generator &amp; Previewer</h2>
+          <p>Design a 2-line Minecraft server list MOTD with legacy color codes, formatting, animated <code>&amp;k</code> text, and multi-format export.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Live Server List Preview</div>
+          <div class="mc-server-row">
+            <div class="mc-icon-box" id="motdIconPreview">🟩</div>
+            <div class="mc-motd-body">
+              <div class="mc-motd-top">
+                <span class="mc-motd-name">Axolotlism SMP</span>
+                <span class="mc-motd-ping">42/100 📶</span>
+              </div>
+              <div class="mc-motd-lines" id="motdLivePreview"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Color &amp; Formatting Codes</span>
+            <div class="btn-row">
+              <button class="btn btn-sm" onclick="applyMotdPreset('smp')">SMP Preset</button>
+              <button class="btn btn-sm" onclick="applyMotdPreset('maint')">Maintenance</button>
+              <button class="btn btn-sm" onclick="applyMotdPreset('event')">Event</button>
+            </div>
+          </div>
+          <div class="color-grid" id="motdColorBar"></div>
+          <div class="color-grid" id="motdFormatBar"></div>
+
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="field">
+              <label>Line 1</label>
+              <input type="text" id="motdLine1" value="&amp;a&amp;lAxolotlism Network &amp;8| &amp;f1.21+ Survival SMP" />
+            </div>
+            <div class="field">
+              <label>Line 2</label>
+              <input type="text" id="motdLine2" value="&amp;7Join now for &amp;b&amp;lEvents&amp;7, &amp;eCustom Items &amp;7&amp; &amp;d&amp;k!!&amp;r &amp;dFun &amp;d&amp;k!!" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>Legacy (&amp;)</span><button class="btn btn-sm" onclick="copyText(document.getElementById('motdOutAmp').textContent)">Copy</button></div>
+            <pre class="code-out" id="motdOutAmp"></pre>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Section (§)</span><button class="btn btn-sm" onclick="copyText(document.getElementById('motdOutSec').textContent)">Copy</button></div>
+            <pre class="code-out" id="motdOutSec"></pre>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>server.properties (\u00A7)</span><button class="btn btn-sm" onclick="copyText(document.getElementById('motdOutUni').textContent)">Copy</button></div>
+            <pre class="code-out" id="motdOutUni"></pre>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>MiniMessage</span><button class="btn btn-sm" onclick="copyText(document.getElementById('motdOutMini').textContent)">Copy</button></div>
+            <pre class="code-out" id="motdOutMini"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. RAM & Aikar's Flags -->
+      <section class="tool-section" id="tool-ram">
+        <div class="tool-header">
+          <span class="tool-badge">Server &amp; Config</span>
+          <h2>RAM &amp; Aikar's Flag Generator</h2>
+          <p>Estimate recommended heap memory and generate optimized G1GC startup scripts with automatic 12GB+ tuning.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Server Profile</div>
+            <div class="field">
+              <label>Expected Concurrent Players: <span id="ramPlayersVal" style="color:var(--accent-light);">20</span></label>
+              <input type="range" id="ramPlayers" min="2" max="200" value="20" />
+            </div>
+            <div class="field">
+              <label>Server Type / Load</label>
+              <select id="ramType">
+                <option value="vanilla">Vanilla / Light Fabric (1.0x)</option>
+                <option value="paper" selected>Paper / Purpur + Plugins (1.25x)</option>
+                <option value="modLight">Light Modpack (1.6x)</option>
+                <option value="modHeavy">Heavy Modpack (2.2x)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Minecraft Version</label>
+              <select id="ramVersion">
+                <option value="1.21" selected>1.21+ (Java 21)</option>
+                <option value="1.20">1.18 – 1.20 (Java 17/21)</option>
+                <option value="1.16">1.16.5 (Java 11/17)</option>
+                <option value="1.12">1.12.2 (Java 8)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>JAR Filename</label>
+              <input type="text" id="ramJar" value="server.jar" />
+            </div>
+            <div class="field">
+              <label>Manual RAM Override (GB, 0 = Auto)</label>
+              <input type="number" id="ramOverride" min="0" max="128" value="0" />
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Recommendation</div>
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div class="stat-box">
+                <div class="stat-label">Recommended Heap</div>
+                <div class="stat-val" id="ramRecVal">6 GB</div>
+                <div class="stat-sub" id="ramTuneNote">Standard Aikar Profile</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Suggested Host RAM</div>
+                <div class="stat-val" id="ramHostVal">8 GB</div>
+                <div class="stat-sub">Includes ~20% OS overhead</div>
+              </div>
+            </div>
+            <div class="alert alert-ok" id="ramAdvice">Leave 1–2 GB free for the OS and native JVM memory inside Docker/Pterodactyl containers.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>Generated Startup Script</span>
+            <div class="btn-row">
+              <button class="btn btn-sm" onclick="copyText(document.getElementById('ramOutSh').textContent)">Copy Command</button>
+              <button class="btn btn-sm btn-primary" onclick="downloadFile('start.sh', '#!/usr/bin/env bash\n' + document.getElementById('ramOutSh').textContent + '\n')">Download start.sh</button>
+              <button class="btn btn-sm btn-primary" onclick="downloadFile('start.bat', '@echo off\r\n' + document.getElementById('ramOutSh').textContent + '\r\npause\r\n')">Download start.bat</button>
+            </div>
+          </div>
+          <pre class="code-out" id="ramOutSh"></pre>
+        </div>
+      </section>
+
+      <!-- 3. server.properties Builder -->
+      <section class="tool-section" id="tool-props">
+        <div class="tool-header">
+          <span class="tool-badge">Server &amp; Config</span>
+          <h2>server.properties Builder</h2>
+          <p>Searchable form for common Minecraft server settings with live preview, copy, and direct file export.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span>Configuration Fields</span>
+              <input type="text" id="propsSearch" placeholder="Filter settings..." style="width:170px;padding:5px 9px;font-size:12px;" />
+            </div>
+            <div id="propsForm" style="max-height:460px;overflow-y:auto;padding-right:4px;"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <span>server.properties Preview</span>
+              <div class="btn-row">
+                <button class="btn btn-sm" onclick="copyText(document.getElementById('propsOut').textContent)">Copy</button>
+                <button class="btn btn-sm btn-primary" onclick="downloadFile('server.properties', document.getElementById('propsOut').textContent)">Download</button>
+              </div>
+            </div>
+            <pre class="code-out" id="propsOut" style="max-height:460px;"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Whitelist & Ops JSON Builder -->
+      <section class="tool-section" id="tool-whitelist">
+        <div class="tool-header">
+          <span class="tool-badge">Server &amp; Config</span>
+          <h2>Whitelist &amp; Ops JSON Builder</h2>
+          <p>Paste a list of usernames (one per line) to generate <code>whitelist.json</code>, <code>ops.json</code>, or <code>banned-players.json</code> using deterministic offline UUIDs.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Input Players</div>
+            <div class="field">
+              <label>Output File Type</label>
+              <select id="wlType">
+                <option value="whitelist">whitelist.json</option>
+                <option value="ops">ops.json</option>
+                <option value="banned">banned-players.json</option>
+              </select>
+            </div>
+            <div class="field" id="wlOpWrap" style="display:none;">
+              <label>Operator Permission Level (1–4)</label>
+              <select id="wlOpLevel">
+                <option value="4" selected>4 — Full Admin (stop, op, etc.)</option>
+                <option value="3">3 — Moderator (kick, ban, whitelist)</option>
+                <option value="2">2 — Command Blocks / Gamemode</option>
+                <option value="1">1 — Bypass Spawn Protection</option>
+              </select>
+            </div>
+            <div class="field" id="wlBanWrap" style="display:none;">
+              <label>Ban Reason</label>
+              <input type="text" id="wlBanReason" value="Banned by an operator." />
+            </div>
+            <div class="field">
+              <label>Usernames (one per line)</label>
+              <textarea id="wlNames" rows="7" placeholder="Notch&#10;Steve&#10;Alex">Steve
+Alex
+Axolotlism</textarea>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <span id="wlFilenameLabel">whitelist.json</span>
+              <div class="btn-row">
+                <button class="btn btn-sm" onclick="copyText(document.getElementById('wlOut').textContent)">Copy</button>
+                <button class="btn btn-sm btn-primary" id="wlDownloadBtn">Download</button>
+              </div>
+            </div>
+            <pre class="code-out" id="wlOut" style="max-height:360px;"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Server Icon Resizer -->
+      <section class="tool-section" id="tool-icon">
+        <div class="tool-header">
+          <span class="tool-badge">Server &amp; Config</span>
+          <h2>Server Icon Resizer (64×64 PNG)</h2>
+          <p>Upload any image, center-crop and resize it to the exact <code>64×64</code> PNG format required by Minecraft, and download <code>server-icon.png</code>.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Upload Image</div>
+            <div class="field">
+              <label>Choose Image File (PNG, JPG, WebP, GIF)</label>
+              <input type="file" id="iconFile" accept="image/*" style="padding:8px;" />
+            </div>
+            <div class="field">
+              <label>Fit Mode</label>
+              <select id="iconFit">
+                <option value="cover" selected>Cover (Center Crop to Square)</option>
+                <option value="contain">Contain (Fit Inside 64×64)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="check-row"><input type="checkbox" id="iconPixel" /> Crisp Pixel-Art Scaling (Disable Smoothing)</label>
+            </div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button class="btn btn-primary" id="iconDownloadBtn" disabled>Download server-icon.png</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Server List Preview</div>
+            <div class="mc-server-row">
+              <div class="mc-icon-box">
+                <canvas id="iconCanvas" width="64" height="64"></canvas>
+              </div>
+              <div class="mc-motd-body">
+                <div class="mc-motd-top">
+                  <span class="mc-motd-name">Your Minecraft Server</span>
+                  <span class="mc-motd-ping">12/50 📶</span>
+                </div>
+                <div class="mc-motd-lines" style="color:#55ff55;">Awesome Survival SMP<br><span style="color:#aaaaaa;">64×64 server-icon.png preview</span></div>
+              </div>
+            </div>
+            <div class="alert alert-ok" style="margin-top:12px;" id="iconStatus">Upload an image to generate a 64×64 <code>server-icon.png</code>.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Command & Permission Helper -->
+      <section class="tool-section" id="tool-commands">
+        <div class="tool-header">
+          <span class="tool-badge">Commands &amp; Players</span>
+          <h2>Tellraw &amp; LuckPerms Helper</h2>
+          <p>Build rich <code>/tellraw</code> JSON chat messages with live preview and generate LuckPerms permission/group commands.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">/tellraw JSON Builder</div>
+            <div class="grid-2">
+              <div class="field"><label>Target Selector</label><input type="text" id="trTarget" value="@a" /></div>
+              <div class="field"><label>Text Color</label><input type="color" id="trColor" value="#34d399" /></div>
+            </div>
+            <div class="field"><label>Message Text</label><input type="text" id="trText" value="Welcome to Axolotlism SMP! Click here for Discord." /></div>
+            <div class="grid-2">
+              <div class="field"><label>Click Action</label>
+                <select id="trAction">
+                  <option value="open_url">Open URL</option>
+                  <option value="run_command">Run Command</option>
+                  <option value="suggest_command">Suggest Command</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+              <div class="field"><label>Action Value</label><input type="text" id="trValue" value="https://github.com/Axolotlism" /></div>
+            </div>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <label class="check-row"><input type="checkbox" id="trBold" checked /> Bold</label>
+              <label class="check-row"><input type="checkbox" id="trItalic" /> Italic</label>
+              <label class="check-row"><input type="checkbox" id="trUnder" /> Underline</label>
+            </div>
+            <div style="background:#111;padding:10px 12px;border-radius:6px;border:1px solid #2e2e2e;margin-bottom:10px;font-family:var(--font-mono);font-size:13px;" id="trPreview"></div>
+            <div class="btn-row" style="margin-bottom:6px;justify-content:space-between;">
+              <label style="margin:0;">Generated Command</label>
+              <button class="btn btn-sm" onclick="copyText(document.getElementById('trOut').textContent)">Copy</button>
+            </div>
+            <pre class="code-out" id="trOut"></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-title">LuckPerms Command Builder</div>
+            <div class="grid-2">
+              <div class="field"><label>Target Type</label>
+                <select id="lpType"><option value="group">Group</option><option value="user">User</option></select>
+              </div>
+              <div class="field"><label>Group / Username</label><input type="text" id="lpTarget" value="vip" /></div>
+            </div>
+            <div class="field"><label>Action</label>
+              <select id="lpAction">
+                <option value="permission set">permission set</option>
+                <option value="permission unset">permission unset</option>
+                <option value="parent add">parent add (inherit group)</option>
+                <option value="meta setprefix">meta setprefix</option>
+                <option value="meta setsuffix">meta setsuffix</option>
+              </select>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Node / Value</label><input type="text" id="lpNode" value="essentials.fly" /></div>
+              <div class="field"><label>Boolean / Priority (optional)</label><input type="text" id="lpExtra" value="true" /></div>
+            </div>
+            <div class="btn-row" style="margin-bottom:6px;justify-content:space-between;">
+              <label style="margin:0;">LuckPerms Command</label>
+              <button class="btn btn-sm" onclick="copyText(document.getElementById('lpOut').textContent)">Copy</button>
+            </div>
+            <pre class="code-out" id="lpOut"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. RGB Gradient Generator -->
+      <section class="tool-section" id="tool-gradient">
+        <div class="tool-header">
+          <span class="tool-badge">Commands &amp; Players</span>
+          <h2>RGB / Hex Gradient Generator</h2>
+          <p>Generate smooth 2- or 3-stop gradients for chat prefixes, MOTDs, and nicknames.</p>
+        </div>
+        <div class="card">
+          <div class="field"><label>Preview Text</label><input type="text" id="gradText" value="Axolotlism Network" /></div>
+          <div class="grid-4">
+            <div class="field"><label>Start Color</label><input type="color" id="gradC1" value="#10b981" /></div>
+            <div class="field"><label>Middle Color (optional)</label><input type="color" id="gradC2" value="#38bdf8" /></div>
+            <div class="field"><label>End Color</label><input type="color" id="gradC3" value="#a855f7" /></div>
+            <div class="field" style="display:flex;align-items:flex-end;gap:14px;padding-bottom:8px;">
+              <label class="check-row"><input type="checkbox" id="gradUseMid" checked /> 3-Stop</label>
+              <label class="check-row"><input type="checkbox" id="gradBold" checked /> Bold</label>
+            </div>
+          </div>
+          <div style="background:#0b0d12;border:1px solid var(--border);border-radius:8px;padding:18px;text-align:center;font-size:24px;font-family:var(--font-mono);margin-top:8px;" id="gradPreview"></div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title"><span>MiniMessage</span><button class="btn btn-sm" onclick="copyText(document.getElementById('gradMini').textContent)">Copy</button></div>
+            <pre class="code-out" id="gradMini"></pre>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Legacy Hex (&amp;#RRGGBB)</span><button class="btn btn-sm" onclick="copyText(document.getElementById('gradLegacy').textContent)">Copy</button></div>
+            <pre class="code-out" id="gradLegacy"></pre>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>EssentialsX / Spigot (&amp;x)</span><button class="btn btn-sm" onclick="copyText(document.getElementById('gradEss').textContent)">Copy</button></div>
+            <pre class="code-out" id="gradEss"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. UUID Lookup & Offline Generator -->
+      <section class="tool-section" id="tool-uuid">
+        <div class="tool-header">
+          <span class="tool-badge">Commands &amp; Players</span>
+          <h2>UUID Lookup &amp; Offline Generator</h2>
+          <p>Generate deterministic offline-mode UUIDv3 locally using MD5 (<code>OfflinePlayer:&lt;name&gt;</code>) or fetch online Mojang UUIDs via PlayerDB API.</p>
+        </div>
+        <div class="card">
+          <div class="grid-2" style="align-items:end;">
+            <div class="field" style="margin-bottom:0;">
+              <label>Minecraft Username</label>
+              <input type="text" id="uuidUser" value="Axolotlism" placeholder="e.g. Notch" />
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="calcOfflineUuid()">Generate Offline UUID</button>
+              <button class="btn" onclick="lookupOnlineUuid()">Fetch Online UUID</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>Offline-Mode UUID (v3)</span><button class="btn btn-sm" onclick="copyText(document.getElementById('uuidOfflineOut').textContent)">Copy</button></div>
+            <div class="stat-box">
+              <div class="stat-label">With Dashes</div>
+              <div class="stat-val" id="uuidOfflineOut" style="font-size:15px;">—</div>
+              <div class="stat-sub" id="uuidOfflineTrim">Trimmed: —</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Online Mojang UUID</span><button class="btn btn-sm" onclick="copyText(document.getElementById('uuidOnlineOut').textContent)">Copy</button></div>
+            <div class="stat-box">
+              <div class="stat-label">PlayerDB / Mojang Result</div>
+              <div class="stat-val" id="uuidOnlineOut" style="font-size:15px;">Click "Fetch Online UUID"</div>
+              <div class="stat-sub" id="uuidOnlineNote">Requires internet access</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Item /give Builder -->
+      <section class="tool-section" id="tool-give">
+        <div class="tool-header">
+          <span class="tool-badge">Commands &amp; Players</span>
+          <h2>Enchantment &amp; Item /give Builder</h2>
+          <p>Create modern Minecraft <strong>1.20.5+ / 1.21+</strong> <code>/give</code> commands with item components, custom names, lore, and enchantments.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Item Details</div>
+            <div class="grid-2">
+              <div class="field"><label>Target</label><input type="text" id="giveTarget" value="@p" /></div>
+              <div class="field"><label>Item ID</label>
+                <select id="giveItem">
+                  <option value="diamond_sword">diamond_sword</option>
+                  <option value="netherite_sword" selected>netherite_sword</option>
+                  <option value="netherite_pickaxe">netherite_pickaxe</option>
+                  <option value="bow">bow</option>
+                  <option value="elytra">elytra</option>
+                  <option value="mace">mace</option>
+                  <option value="totem_of_undying">totem_of_undying</option>
+                  <option value="golden_apple">golden_apple</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Count</label><input type="number" id="giveCount" value="1" min="1" max="64" /></div>
+              <div class="field"><label>Custom Name (optional)</label><input type="text" id="giveName" value="Axolotl Blade" /></div>
+            </div>
+            <div class="field"><label>Lore Line (optional)</label><input type="text" id="giveLore" value="Forged by Axolotlism" /></div>
+            <div class="grid-3">
+              <div class="field"><label>Enchantment 1</label>
+                <select id="giveE1"><option value="">None</option><option value="sharpness" selected>sharpness</option><option value="efficiency">efficiency</option><option value="unbreaking">unbreaking</option><option value="power">power</option><option value="density">density</option></select>
+              </div>
+              <div class="field"><label>Level</label><input type="number" id="giveE1L" value="5" min="1" max="255" /></div>
+              <div class="field" style="display:flex;align-items:flex-end;padding-bottom:8px;"><label class="check-row"><input type="checkbox" id="giveUnbreak" /> Unbreakable</label></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Enchantment 2</label>
+                <select id="giveE2"><option value="">None</option><option value="unbreaking" selected>unbreaking</option><option value="mending">mending</option><option value="looting">looting</option><option value="fortune">fortune</option><option value="fire_aspect">fire_aspect</option></select>
+              </div>
+              <div class="field"><label>Level</label><input type="number" id="giveE2L" value="3" min="1" max="255" /></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Generated Command (1.20.5+/1.21+)</span><button class="btn btn-sm btn-primary" onclick="copyText(document.getElementById('giveOut').textContent)">Copy</button></div>
+            <pre class="code-out" id="giveOut" style="min-height:120px;"></pre>
+            <div class="alert alert-ok">Uses the modern component syntax (<code>[custom_name=...,enchantments=...]</code>) introduced in Minecraft 1.20.5.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Nether & Coords Calc -->
+      <section class="tool-section" id="tool-coords">
+        <div class="tool-header">
+          <span class="tool-badge">World &amp; Calculators</span>
+          <h2>Nether Portal &amp; Coordinate Calculator</h2>
+          <p>Two-way Overworld ↔ Nether sync, chunk coordinates, region <code>.mca</code> file name, and distance estimator.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Overworld Coordinates</div>
+            <div class="grid-3">
+              <div class="field"><label>X</label><input type="number" id="owX" value="800" /></div>
+              <div class="field"><label>Y</label><input type="number" id="owY" value="64" /></div>
+              <div class="field"><label>Z</label><input type="number" id="owZ" value="-1600" /></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Nether Coordinates (1:8)</div>
+            <div class="grid-3">
+              <div class="field"><label>X</label><input type="number" id="neX" value="100" /></div>
+              <div class="field"><label>Y</label><input type="number" id="neY" value="64" /></div>
+              <div class="field"><label>Z</label><input type="number" id="neZ" value="-200" /></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="stat-box">
+            <div class="stat-label">Chunk Coordinates</div>
+            <div class="stat-val" id="chunkOut">50, -100</div>
+            <div class="stat-sub">Overworld chunk (X >> 4, Z >> 4)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Region File (.mca)</div>
+            <div class="stat-val" id="regionOut">r.1.-4.mca</div>
+            <div class="stat-sub">region/ folder filename</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Distance from Spawn (0,0)</div>
+            <div class="stat-val" id="distOut">1,789 blocks</div>
+            <div class="stat-sub" id="travelOut">~59s Elytra (~30 b/s)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. Tick & Time Converter -->
+      <section class="tool-section" id="tool-ticks">
+        <div class="tool-header">
+          <span class="tool-badge">World &amp; Calculators</span>
+          <h2>Tick &amp; Time Converter</h2>
+          <p>Convert smoothly between real-world time, Minecraft ticks (at 20 TPS), and in-game Minecraft days (24,000 ticks/day).</p>
+        </div>
+        <div class="card">
+          <div class="grid-4">
+            <div class="field"><label>Minecraft Ticks (20 TPS)</label><input type="number" id="tkTicks" value="24000" min="0" /></div>
+            <div class="field"><label>Seconds</label><input type="number" id="tkSec" value="1200" min="0" step="0.05" /></div>
+            <div class="field"><label>Minutes</label><input type="number" id="tkMin" value="20" min="0" step="0.01" /></div>
+            <div class="field"><label>In-Game Days</label><input type="number" id="tkDays" value="1" min="0" step="0.01" /></div>
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn btn-sm" onclick="setTicks(1200)">1 Min (1,200t)</button>
+            <button class="btn btn-sm" onclick="setTicks(6000)">5 Min (6,000t)</button>
+            <button class="btn btn-sm" onclick="setTicks(12000)">Sunset (12,000t)</button>
+            <button class="btn btn-sm" onclick="setTicks(18000)">Midnight (18,000t)</button>
+            <button class="btn btn-sm" onclick="setTicks(24000)">1 Day (24,000t)</button>
+            <button class="btn btn-sm" onclick="setTicks(72000)">1 Hour (72,000t)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. Chunk & Slime Finder -->
+      <section class="tool-section" id="tool-slime">
+        <div class="tool-header">
+          <span class="tool-badge">World &amp; Calculators</span>
+          <h2>Chunk &amp; Slime Chunk Visualizer</h2>
+          <p>Check whether a chunk is a Slime Chunk using Minecraft's exact Java <code>Random</code> seed formula and view a 9×9 neighborhood map.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">World Seed &amp; Coordinates</div>
+            <div class="field"><label>World Seed (integer)</label><input type="text" id="slimeSeed" value="123456789" /></div>
+            <div class="grid-2">
+              <div class="field"><label>Block X</label><input type="number" id="slimeX" value="0" /></div>
+              <div class="field"><label>Block Z</label><input type="number" id="slimeZ" value="0" /></div>
+            </div>
+            <div class="alert alert-ok" id="slimeResult">—</div>
+            <div class="stat-box" style="margin-top:12px;">
+              <div class="stat-label">19×19 Spawn Chunk Radius</div>
+              <div class="stat-val" id="slimeBounds" style="font-size:14px;">-152 to +151 (X &amp; Z)</div>
+              <div class="stat-sub">Relative to world spawn chunk</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">9×9 Chunk Map (Green = Slime Chunk)</div>
+            <div class="chunk-grid" id="slimeGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. Color Code Decimal Converter -->
+      <section class="tool-section" id="tool-color">
+        <div class="tool-header">
+          <span class="tool-badge">World &amp; Calculators</span>
+          <h2>Color Code Decimal Converter</h2>
+          <p>Convert Hex colors to Minecraft's integer decimal format for leather armor, fireworks, dyed banners, and plugins.</p>
+        </div>
+        <div class="card">
+          <div class="grid-3">
+            <div class="field"><label>Color Picker</label><input type="color" id="colPicker" value="#10b981" /></div>
+            <div class="field"><label>Hex Value</label><input type="text" id="colHex" value="#10b981" /></div>
+            <div class="field"><label>Minecraft Decimal</label><input type="number" id="colDec" value="1096065" min="0" max="16777215" /></div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="stat-box">
+              <div class="stat-label">Leather Armor Dye Syntax (1.20.5+)</div>
+              <div class="stat-val" id="colArmor" style="font-size:14px;">[dyed_color=1096065]</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">RGB Tuple</div>
+              <div class="stat-val" id="colRgb" style="font-size:14px;">rgb(16, 185, 129)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14. Live Server Status Lookup -->
+      <section class="tool-section" id="tool-status">
+        <div class="tool-header">
+          <span class="tool-badge">Logs &amp; Diagnostics</span>
+          <h2>Live Server Status Lookup</h2>
+          <p>Check real-time Java or Bedrock server status, player count, version, and MOTD via <code>api.mcsrvstat.us/3/</code>.</p>
+        </div>
+        <div class="card">
+          <div class="grid-3" style="align-items:end;">
+            <div class="field" style="margin-bottom:0;"><label>Server Address</label><input type="text" id="stHost" value="mc.hypixel.net" placeholder="play.example.com" /></div>
+            <div class="field" style="margin-bottom:0;"><label>Edition</label>
+              <select id="stEdition"><option value="java">Java Edition</option><option value="bedrock">Bedrock Edition</option></select>
+            </div>
+            <div><button class="btn btn-primary" style="width:100%;" onclick="checkServerStatus()">Check Status</button></div>
+          </div>
+        </div>
+        <div id="statusResult"></div>
+      </section>
+
+      <!-- 15. YAML / JSON / TOML Validator -->
+      <section class="tool-section" id="tool-validator">
+        <div class="tool-header">
+          <span class="tool-badge">Logs &amp; Diagnostics</span>
+          <h2>YAML / JSON / TOML Validator</h2>
+          <p>Catch tab indentation, trailing commas, unclosed quotes, and syntax mistakes before restarting your server.</p>
+        </div>
+        <div class="card">
+          <div class="btn-row" style="justify-content:space-between;margin-bottom:10px;">
+            <select id="valFormat" style="width:160px;">
+              <option value="yaml">YAML (.yml)</option>
+              <option value="json">JSON (.json)</option>
+              <option value="toml">TOML (.toml)</option>
+            </select>
+            <div class="btn-row">
+              <button class="btn btn-sm" onclick="formatJsonConfig()">Format JSON</button>
+              <button class="btn btn-sm btn-primary" onclick="validateConfig()">Validate</button>
+            </div>
+          </div>
+          <textarea id="valInput" rows="11" placeholder="Paste your config.yml, plugin.yml, JSON, or TOML here...">server:
+  name: "Axolotlism SMP"
+  port: 25565
+  motd: 'Welcome!'</textarea>
+          <div id="valResult"></div>
+        </div>
+      </section>
+
+      <!-- 16. Log & Crash Report Cleaner -->
+      <section class="tool-section" id="tool-logs">
+        <div class="tool-header">
+          <span class="tool-badge">Logs &amp; Diagnostics</span>
+          <h2>Log &amp; Crash Report Cleaner</h2>
+          <p>Filter <code>latest.log</code> lines by severity and automatically redact IPv4/IPv6 addresses before sharing for support.</p>
+        </div>
+        <div class="card">
+          <textarea id="logInput" rows="7" placeholder="Paste latest.log or crash report here...">[12:00:01] [Server thread/INFO]: Starting minecraft server version 1.21
+[12:00:03] [User Authenticator #1/INFO]: Player[/192.168.1.45:54122] logged in
+[12:00:05] [Server thread/WARN]: Can't keep up! Is the server overloaded?
+[12:00:09] [Server thread/ERROR]: Could not pass event PlayerJoinEvent to ExamplePlugin</textarea>
+          <div class="btn-row" style="margin-top:10px;justify-content:space-between;">
+            <div class="btn-row">
+              <select id="logFilter" style="width:150px;">
+                <option value="ALL">Show All Lines</option>
+                <option value="ERROR">Errors Only</option>
+                <option value="WARN_ERR">Warnings + Errors</option>
+                <option value="INFO">Info Only</option>
+              </select>
+              <label class="check-row"><input type="checkbox" id="logRedact" checked /> Redact IP Addresses</label>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm" onclick="copyText(document.getElementById('logOutput').textContent)">Copy Cleaned</button>
+              <button class="btn btn-sm btn-primary" onclick="downloadFile('cleaned-log.txt', document.getElementById('logOutput').textContent)">Download</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Cleaned Output</div>
+          <div class="log-output" id="logOutput"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="main-footer">
+      <div><a href="https://github.com/Axolotlism" target="_blank" rel="noopener noreferrer">© 2026 Axolotlism • github.com/Axolotlism</a></div>
+      <div>MC Server Tools • 16-in-1 Admin Suite</div>
+    </footer>
+  </main>
+
+  <div id="toast">Copied to clipboard!</div>
+
+  <script>
+    // ---------- Utilities ----------
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2100);
+    }
+
+    function copyText(str) {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied to clipboard!'); }
+      catch { showToast('Copy failed — select manually'); }
+      document.body.removeChild(ta);
+    }
+
+    function downloadFile(name, content) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Downloaded ' + name);
+    }
+
+    // ---------- Navigation & Mobile ----------
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const sections = document.querySelectorAll('.tool-section');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    navBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        navBtns.forEach(b => b.classList.remove('active'));
+        sections.forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tool-' + btn.dataset.tool).classList.add('active');
+        sidebar.classList.remove('open');
+        overlay.classList.remove('show');
+      });
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+    });
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+    });
+
+    document.getElementById('toolSearch').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase().trim();
+      navBtns.forEach(b => {
+        b.style.display = b.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+      });
+    });
+
+    // ---------- 1. MOTD Generator ----------
+    const MC_COLORS = {
+      '0': ['#000000', 'black'], '1': ['#0000AA', 'dark_blue'], '2': ['#00AA00', 'dark_green'], '3': ['#00AAAA', 'dark_aqua'],
+      '4': ['#AA0000', 'dark_red'], '5': ['#AA00AA', 'dark_purple'], '6': ['#FFAA00', 'gold'], '7': ['#AAAAAA', 'gray'],
+      '8': ['#555555', 'dark_gray'], '9': ['#5555FF', 'blue'], 'a': ['#55FF55', 'green'], 'b': ['#55FFFF', 'aqua'],
+      'c': ['#FF5555', 'red'], 'd': ['#FF55FF', 'light_purple'], 'e': ['#FFFF55', 'yellow'], 'f': ['#FFFFFF', 'white']
+    };
+    const MC_FORMATS = {
+      'l': ['Bold', 'bold'], 'o': ['Italic', 'italic'], 'n': ['Underline', 'underlined'],
+      'm': ['Strike', 'strikethrough'], 'k': ['Obfuscated', 'obfuscated'], 'r': ['Reset', 'reset']
+    };
+    let activeMotdInput = 'motdLine1';
+    document.getElementById('motdLine1').addEventListener('focus', () => activeMotdInput = 'motdLine1');
+    document.getElementById('motdLine2').addEventListener('focus', () => activeMotdInput = 'motdLine2');
+
+    function insertMotdCode(code) {
+      const el = document.getElementById(activeMotdInput);
+      const s = el.selectionStart ?? el.value.length;
+      el.value = el.value.slice(0, s) + '&' + code + el.value.slice(el.selectionEnd ?? s);
+      el.focus();
+      updateMotd();
+    }
+
+    const colorBar = document.getElementById('motdColorBar');
+    Object.entries(MC_COLORS).forEach(([k, [hex, name]]) => {
+      const b = document.createElement('button');
+      b.className = 'color-chip';
+      b.title = name;
+      b.innerHTML = `<span class="swatch" style="background:${hex}"></span>&${k}`;
+      b.onclick = () => insertMotdCode(k);
+      colorBar.appendChild(b);
+    });
+    const formatBar = document.getElementById('motdFormatBar');
+    Object.entries(MC_FORMATS).forEach(([k, [label]]) => {
+      const b = document.createElement('button');
+      b.className = 'color-chip';
+      b.textContent = `&${k} ${label}`;
+      b.onclick = () => insertMotdCode(k);
+      formatBar.appendChild(b);
+    });
+
+    function parseMotdHtml(text) {
+      let color = '#AAAAAA', bold = false, italic = false, under = false, strike = false, obf = false;
+      let out = '';
+      for (let i = 0; i < text.length; i++) {
+        if ((text[i] === '&' || text[i] === '§') && i + 1 < text.length) {
+          const c = text[i + 1].toLowerCase();
+          if (MC_COLORS[c]) { color = MC_COLORS[c][0]; bold = italic = under = strike = obf = false; i++; continue; }
+          if (c === 'l') { bold = true; i++; continue; }
+          if (c === 'o') { italic = true; i++; continue; }
+          if (c === 'n') { under = true; i++; continue; }
+          if (c === 'm') { strike = true; i++; continue; }
+          if (c === 'k') { obf = true; i++; continue; }
+          if (c === 'r') { color = '#AAAAAA'; bold = italic = under = strike = obf = false; i++; continue; }
+        }
+        const ch = text[i] === '<' ? '&lt;' : text[i] === '>' ? '&gt;' : text[i] === '&' ? '&amp;' : text[i];
+        const styles = [`color:${color}`];
+        if (bold) styles.push('font-weight:700');
+        if (italic) styles.push('font-style:italic');
+        const deco = [];
+        if (under) deco.push('underline');
+        if (strike) deco.push('line-through');
+        if (deco.length) styles.push('text-decoration:' + deco.join(' '));
+        out += `<span style="${styles.join(';')}"${obf ? ' class="mc-obf"' : ''}>${ch}</span>`;
+      }
+      return out;
+    }
+
+    function toMiniMessage(text) {
+      return text.replace(/&([0-9a-fl-or])/gi, (_, c) => {
+        const l = c.toLowerCase();
+        if (MC_COLORS[l]) return `<${MC_COLORS[l][1]}>`;
+        if (MC_FORMATS[l]) return `<${MC_FORMATS[l][1]}>`;
+        return '&' + c;
+      });
+    }
+
+    function updateMotd() {
+      const l1 = document.getElementById('motdLine1').value;
+      const l2 = document.getElementById('motdLine2').value;
+      const amp = l1 + '\n' + l2;
+      const sec = amp.replace(/&([0-9a-fl-or])/gi, '§$1');
+      const uni = amp.replace(/&([0-9a-fl-or])/gi, '\\u00A7$1').replace(/\n/g, '\\n');
+      document.getElementById('motdOutAmp').textContent = amp;
+      document.getElementById('motdOutSec').textContent = sec;
+      document.getElementById('motdOutUni').textContent = 'motd=' + uni;
+      document.getElementById('motdOutMini').textContent = toMiniMessage(l1) + '<newline>' + toMiniMessage(l2);
+      document.getElementById('motdLivePreview').innerHTML = parseMotdHtml(l1) + '<br>' + parseMotdHtml(l2);
+    }
+
+    function applyMotdPreset(type) {
+      const p = {
+        smp: ['&a&lAxolotlism Network &8| &f1.21+ Survival SMP', '&7Join now for &b&lEvents&7, &eCustom Items &7& &d&k!!&r &dFun &d&k!!'],
+        maint: ['&c&lMAINTENANCE MODE &8— &7We will be back soon!', '&eFollow updates at &bgithub.com/Axolotlism'],
+        event: ['&6&lWEEKEND BUILD EVENT &8| &fDouble XP Active!', '&aJump in now &7» &fplay.axolotlism.net']
+      }[type];
+      document.getElementById('motdLine1').value = p[0];
+      document.getElementById('motdLine2').value = p[1];
+      updateMotd();
+    }
+
+    setInterval(() => {
+      const chars = '!@#$%&*0123456789ABCDEF';
+      document.querySelectorAll('.mc-obf').forEach(el => {
+        if (el.textContent !== ' ') el.textContent = chars[Math.floor(Math.random() * chars.length)];
+      });
+    }, 90);
+
+    document.getElementById('motdLine1').addEventListener('input', updateMotd);
+    document.getElementById('motdLine2').addEventListener('input', updateMotd);
+
+    // ---------- 2. RAM & Aikar's Flags ----------
+    function updateRam() {
+      const players = +document.getElementById('ramPlayers').value;
+      document.getElementById('ramPlayersVal').textContent = players;
+      const mult = { vanilla: 1.0, paper: 1.25, modLight: 1.6, modHeavy: 2.2 }[document.getElementById('ramType').value];
+      const override = +document.getElementById('ramOverride').value;
+      let ram = override > 0 ? override : Math.max(2, Math.min(32, Math.round((2 + players * 0.16) * mult)));
+      if (ram > 2 && ram % 2 !== 0 && override === 0) ram += 1;
+      const host = Math.ceil(ram * 1.25);
+      const big = ram >= 12;
+      document.getElementById('ramRecVal').textContent = ram + ' GB';
+      document.getElementById('ramHostVal').textContent = host + ' GB';
+      document.getElementById('ramTuneNote').textContent = big ? 'Aikar 12GB+ High-Heap Tuning' : 'Standard Aikar Profile';
+      const jar = document.getElementById('ramJar').value || 'server.jar';
+      const flags = [
+        `java -Xms${ram}G -Xmx${ram}G`,
+        '-XX:+UseG1GC -XX:+ParallelRefProcEnabled',
+        `-XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch`,
+        big ? '-XX:G1NewSizePercent=40 -XX:G1MaxNewSizePercent=50 -XX:G1HeapRegionSize=16M -XX:G1ReservePercent=15' : '-XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20',
+        `-XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=${big ? 20 : 15}`,
+        '-XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1',
+        `-jar ${jar} --nogui`
+      ].join(' ');
+      document.getElementById('ramOutSh').textContent = flags;
+    }
+    ['ramPlayers','ramType','ramVersion','ramJar','ramOverride'].forEach(id => document.getElementById(id).addEventListener('input', updateRam));
+
+    // ---------- 3. server.properties Builder ----------
+    const PROPS_DEF = [
+      ['motd', 'A Minecraft Server', 'text', 'Server list description'],
+      ['server-port', '25565', 'number', 'Default Java port'],
+      ['gamemode', 'survival', 'select:survival,creative,adventure,spectator', 'Default player gamemode'],
+      ['difficulty', 'normal', 'select:peaceful,easy,normal,hard', 'World difficulty'],
+      ['max-players', '20', 'number', 'Max concurrent players'],
+      ['view-distance', '10', 'number', 'Chunk view distance (3-32)'],
+      ['simulation-distance', '8', 'number', 'Tick simulation distance'],
+      ['online-mode', 'true', 'select:true,false', 'Verify Mojang accounts'],
+      ['white-list', 'false', 'select:false,true', 'Enable whitelist'],
+      ['pvp', 'true', 'select:true,false', 'Allow player vs player'],
+      ['level-name', 'world', 'text', 'World folder name'],
+      ['level-seed', '', 'text', 'Optional world seed'],
+      ['allow-flight', 'false', 'select:false,true', 'Allow flying with mods'],
+      ['spawn-protection', '16', 'number', 'Radius around spawn'],
+      ['enable-command-block', 'false', 'select:false,true', 'Enable command blocks'],
+      ['enforce-secure-profile', 'true', 'select:true,false', 'Require signed chat']
+    ];
+    const propsState = {};
+    PROPS_DEF.forEach(([k, v]) => propsState[k] = v);
+
+    function renderPropsForm(filter = '') {
+      const wrap = document.getElementById('propsForm');
+      wrap.innerHTML = '';
+      PROPS_DEF.filter(([k]) => k.toLowerCase().includes(filter.toLowerCase())).forEach(([k, , type, desc]) => {
+        const div = document.createElement('div');
+        div.className = 'field';
+        let input;
+        if (type.startsWith('select:')) {
+          const opts = type.slice(7).split(',').map(o => `<option value="${o}"${propsState[k] === o ? ' selected' : ''}>${o}</option>`).join('');
+          input = `<select data-prop="${k}">${opts}</select>`;
+        } else {
+          input = `<input type="${type}" data-prop="${k}" value="${propsState[k]}" placeholder="${desc}" />`;
+        }
+        div.innerHTML = `<label>${k} <span style="font-weight:400;color:var(--text-dim);">— ${desc}</span></label>${input}`;
+        wrap.appendChild(div);
+      });
+      wrap.querySelectorAll('[data-prop]').forEach(el => {
+        el.addEventListener('input', () => { propsState[el.dataset.prop] = el.value; updatePropsOut(); });
+      });
+    }
+    function updatePropsOut() {
+      const lines = ['# Minecraft server properties (Generated by MC Server Tools — Axolotlism)', ...PROPS_DEF.map(([k]) => `${k}=${propsState[k]}`)];
+      document.getElementById('propsOut').textContent = lines.join('\n');
+    }
+    document.getElementById('propsSearch').addEventListener('input', e => renderPropsForm(e.target.value));
+
+    // ---------- Pure-JS MD5 for Offline UUIDv3 ----------
+    function md5Bytes(str) {
+      const utf8 = unescape(encodeURIComponent(str));
+      const x = [];
+      for (let i = 0; i < utf8.length * 8; i += 8) x[i >> 5] |= (utf8.charCodeAt(i / 8) & 0xFF) << (i % 32);
+      x[(utf8.length * 8) >> 5] |= 0x80 << ((utf8.length * 8) % 32);
+      x[(((utf8.length * 8 + 64) >>> 9) << 4) + 14] = utf8.length * 8;
+      let a = 1732584193, b = -271733879, c = -1732584194, d = 271733878;
+      const cmn = (q, a, b, x, s, t) => (((a + q + x + t) << s) | ((a + q + x + t) >>> (32 - s))) + b;
+      const ff = (a, b, c, d, x, s, t) => cmn((b & c) | ((~b) & d), a, b, x, s, t);
+      const gg = (a, b, c, d, x, s, t) => cmn((b & d) | (c & (~d)), a, b, x, s, t);
+      const hh = (a, b, c, d, x, s, t) => cmn(b ^ c ^ d, a, b, x, s, t);
+      const ii = (a, b, c, d, x, s, t) => cmn(c ^ (b | (~d)), a, b, x, s, t);
+      for (let i = 0; i < x.length; i += 16) {
+        const [oa, ob, oc, od] = [a, b, c, d];
+        a = ff(a,b,c,d,x[i+0],7,-680876936); d = ff(d,a,b,c,x[i+1],12,-389564586); c = ff(c,d,a,b,x[i+2],17,606105819); b = ff(b,c,d,a,x[i+3],22,-1044525330);
+        a = ff(a,b,c,d,x[i+4],7,-176418897); d = ff(d,a,b,c,x[i+5],12,1200080426); c = ff(c,d,a,b,x[i+6],17,-1473231341); b = ff(b,c,d,a,x[i+7],22,-45705983);
+        a = ff(a,b,c,d,x[i+8],7,1770035416); d = ff(d,a,b,c,x[i+9],12,-1958414417); c = ff(c,d,a,b,x[i+10],17,-42063); b = ff(b,c,d,a,x[i+11],22,-1990404162);
+        a = ff(a,b,c,d,x[i+12],7,1804603682); d = ff(d,a,b,c,x[i+13],12,-40341101); c = ff(c,d,a,b,x[i+14],17,-1502002290); b = ff(b,c,d,a,x[i+15],22,1236535329);
+        a = gg(a,b,c,d,x[i+1],5,-165796510); d = gg(d,a,b,c,x[i+6],9,-1069501632); c = gg(c,d,a,b,x[i+11],14,643717713); b = gg(b,c,d,a,x[i+0],20,-373897302);
+        a = gg(a,b,c,d,x[i+5],5,-701558691); d = gg(d,a,b,c,x[i+10],9,38016083); c = gg(c,d,a,b,x[i+15],14,-660478335); b = gg(b,c,d,a,x[i+4],20,-405537848);
+        a = gg(a,b,c,d,x[i+9],5,568446438); d = gg(d,a,b,c,x[i+14],9,-1019803690); c = gg(c,d,a,b,x[i+3],14,-187363961); b = gg(b,c,d,a,x[i+8],20,1163531501);
+        a = gg(a,b,c,d,x[i+13],5,-1444681467); d = gg(d,a,b,c,x[i+2],9,-51403784); c = gg(c,d,a,b,x[i+7],14,1735328473); b = gg(b,c,d,a,x[i+12],20,-1926607734);
+        a = hh(a,b,c,d,x[i+5],4,-378558); d = hh(d,a,b,c,x[i+8],11,-2022574463); c = hh(c,d,a,b,x[i+11],16,1839030562); b = hh(b,c,d,a,x[i+14],23,-35309556);
+        a = hh(a,b,c,d,x[i+1],4,-1530992060); d = hh(d,a,b,c,x[i+4],11,1272893353); c = hh(c,d,a,b,x[i+7],16,-155497632); b = hh(b,c,d,a,x[i+10],23,-1094730640);
+        a = hh(a,b,c,d,x[i+13],4,681279174); d = hh(d,a,b,c,x[i+0],11,-358537222); c = hh(c,d,a,b,x[i+3],16,-722521979); b = hh(b,c,d,a,x[i+6],23,76029189);
+        a = hh(a,b,c,d,x[i+9],4,-640364487); d = hh(d,a,b,c,x[i+12],11,-421815835); c = hh(c,d,a,b,x[i+15],16,530742520); b = hh(b,c,d,a,x[i+2],23,-995338651);
+        a = ii(a,b,c,d,x[i+0],6,-198630844); d = ii(d,a,b,c,x[i+7],10,1126891415); c = ii(c,d,a,b,x[i+14],15,-1416354905); b = ii(b,c,d,a,x[i+5],21,-57434055);
+        a = ii(a,b,c,d,x[i+12],6,1700485571); d = ii(d,a,b,c,x[i+3],10,-1894986606); c = ii(c,d,a,b,x[i+10],15,-1051523); b = ii(b,c,d,a,x[i+1],21,-2054922799);
+        a = ii(a,b,c,d,x[i+8],6,1873313359); d = ii(d,a,b,c,x[i+15],10,-30611744); c = ii(c,d,a,b,x[i+6],15,-1560198380); b = ii(b,c,d,a,x[i+13],21,1309151649);
+        a = ii(a,b,c,d,x[i+4],6,-145523070); d = ii(d,a,b,c,x[i+11],10,-1120210379); c = ii(c,d,a,b,x[i+2],15,718787259); b = ii(b,c,d,a,x[i+9],21,-343485551);
+        a = (a + oa) | 0; b = (b + ob) | 0; c = (c + oc) | 0; d = (d + od) | 0;
+      }
+      const words = [a, b, c, d], bytes = [];
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) bytes.push((words[i] >>> (j * 8)) & 0xFF);
+      return bytes;
+    }
+
+    function offlineUuid(name) {
+      const b = md5Bytes('OfflinePlayer:' + name);
+      b[6] = (b[6] & 0x0f) | 0x30;
+      b[8] = (b[8] & 0x3f) | 0x80;
+      const h = b.map(v => v.toString(16).padStart(2, '0')).join('');
+      return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+    }
+
+    // ---------- 4. Whitelist & Ops JSON ----------
+    function updateWl() {
+      const type = document.getElementById('wlType').value;
+      document.getElementById('wlOpWrap').style.display = type === 'ops' ? 'block' : 'none';
+      document.getElementById('wlBanWrap').style.display = type === 'banned' ? 'block' : 'none';
+      const fname = type === 'whitelist' ? 'whitelist.json' : type === 'ops' ? 'ops.json' : 'banned-players.json';
+      document.getElementById('wlFilenameLabel').textContent = fname;
+      const names = document.getElementById('wlNames').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const level = +document.getElementById('wlOpLevel').value;
+      const reason = document.getElementById('wlBanReason').value || 'Banned by an operator.';
+      const now = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' +0000';
+      const data = names.map(name => {
+        if (type === 'whitelist') return { uuid: offlineUuid(name), name };
+        if (type === 'ops') return { uuid: offlineUuid(name), name, level, bypassesPlayerLimit: level >= 4 };
+        return { uuid: offlineUuid(name), name, created: now, source: 'Server', expires: 'forever', reason };
+      });
+      const out = JSON.stringify(data, null, 2);
+      document.getElementById('wlOut').textContent = out;
+      document.getElementById('wlDownloadBtn').onclick = () => downloadFile(fname, out);
+    }
+    ['wlType','wlOpLevel','wlBanReason','wlNames'].forEach(id => document.getElementById(id).addEventListener('input', updateWl));
+
+    // ---------- 5. Server Icon Resizer ----------
+    let loadedIconImg = null;
+    function drawServerIcon() {
+      if (!loadedIconImg) return;
+      const canvas = document.getElementById('iconCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 64, 64);
+      ctx.imageSmoothingEnabled = !document.getElementById('iconPixel').checked;
+      const fit = document.getElementById('iconFit').value;
+      const iw = loadedIconImg.width, ih = loadedIconImg.height;
+      if (fit === 'cover') {
+        const s = Math.max(64 / iw, 64 / ih);
+        const w = iw * s, h = ih * s;
+        ctx.drawImage(loadedIconImg, (64 - w) / 2, (64 - h) / 2, w, h);
+      } else {
+        const s = Math.min(64 / iw, 64 / ih);
+        const w = iw * s, h = ih * s;
+        ctx.drawImage(loadedIconImg, (64 - w) / 2, (64 - h) / 2, w, h);
+      }
+      document.getElementById('iconDownloadBtn').disabled = false;
+      document.getElementById('iconStatus').textContent = `Ready! Converted ${iw}×${ih} → 64×64 PNG.`;
+    }
+    document.getElementById('iconFile').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => { loadedIconImg = img; drawServerIcon(); };
+      img.src = URL.createObjectURL(f);
+    });
+    document.getElementById('iconFit').addEventListener('change', drawServerIcon);
+    document.getElementById('iconPixel').addEventListener('change', drawServerIcon);
+    document.getElementById('iconDownloadBtn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'server-icon.png';
+      a.href = document.getElementById('iconCanvas').toDataURL('image/png');
+      a.click();
+      showToast('Downloaded server-icon.png');
+    });
+
+    // ---------- 6. Commands & LuckPerms ----------
+    function updateCommands() {
+      const target = document.getElementById('trTarget').value || '@a';
+      const color = document.getElementById('trColor').value;
+      const text = document.getElementById('trText').value;
+      const action = document.getElementById('trAction').value;
+      const val = document.getElementById('trValue').value;
+      const bold = document.getElementById('trBold').checked;
+      const italic = document.getElementById('trItalic').checked;
+      const under = document.getElementById('trUnder').checked;
+      const obj = { text, color };
+      if (bold) obj.bold = true;
+      if (italic) obj.italic = true;
+      if (under) obj.underlined = true;
+      if (action !== 'none' && val) obj.clickEvent = { action, value: val };
+      document.getElementById('trOut').textContent = `/tellraw ${target} ${JSON.stringify(obj)}`;
+      const pv = document.getElementById('trPreview');
+      pv.textContent = text;
+      pv.style.color = color;
+      pv.style.fontWeight = bold ? '700' : '400';
+      pv.style.fontStyle = italic ? 'italic' : 'normal';
+      pv.style.textDecoration = under ? 'underline' : 'none';
+
+      const lt = document.getElementById('lpType').value;
+      const ltg = document.getElementById('lpTarget').value || 'default';
+      const la = document.getElementById('lpAction').value;
+      const ln = document.getElementById('lpNode').value;
+      const le = document.getElementById('lpExtra').value.trim();
+      document.getElementById('lpOut').textContent = `/lp ${lt} ${ltg} ${la} ${ln}${le ? ' ' + le : ''}`;
+    }
+    ['trTarget','trColor','trText','trAction','trValue','trBold','trItalic','trUnder','lpType','lpTarget','lpAction','lpNode','lpExtra'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateCommands);
+    });
+
+    // ---------- 7. RGB Gradient ----------
+    const hexToRgb = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+    const rgbToHex = (r,g,b) => '#' + [r,g,b].map(v => Math.round(v).toString(16).padStart(2,'0')).join('');
+    function lerpColor(c1, c2, t) {
+      const a = hexToRgb(c1), b = hexToRgb(c2);
+      return rgbToHex(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t);
+    }
+    function updateGradient() {
+      const text = document.getElementById('gradText').value || ' ';
+      const c1 = document.getElementById('gradC1').value;
+      const c2 = document.getElementById('gradC2').value;
+      const c3 = document.getElementById('gradC3').value;
+      const useMid = document.getElementById('gradUseMid').checked;
+      const bold = document.getElementById('gradBold').checked;
+      let html = '', leg = '', ess = '';
+      const n = Math.max(1, text.length - 1);
+      for (let i = 0; i < text.length; i++) {
+        const t = i / n;
+        const hex = useMid ? (t < 0.5 ? lerpColor(c1, c2, t * 2) : lerpColor(c2, c3, (t - 0.5) * 2)) : lerpColor(c1, c3, t);
+        const raw = hex.slice(1);
+        html += `<span style="color:${hex};${bold?'font-weight:700;':''}">${text[i]}</span>`;
+        leg += `&${hex}${bold?'&l':''}${text[i]}`;
+        ess += `&x${raw.split('').map(c=>'&'+c).join('')}${bold?'&l':''}${text[i]}`;
+      }
+      document.getElementById('gradPreview').innerHTML = html;
+      document.getElementById('gradMini').textContent = `${bold?'<bold>':''}<gradient:${c1}${useMid?':'+c2:''}:${c3}>${text}</gradient>${bold?'</bold>':''}`;
+      document.getElementById('gradLegacy').textContent = leg;
+      document.getElementById('gradEss').textContent = ess;
+    }
+    ['gradText','gradC1','gradC2','gradC3','gradUseMid','gradBold'].forEach(id => document.getElementById(id).addEventListener('input', updateGradient));
+
+    // ---------- 8. UUID Lookup ----------
+    function calcOfflineUuid() {
+      const name = document.getElementById('uuidUser').value.trim();
+      if (!name) return;
+      const u = offlineUuid(name);
+      document.getElementById('uuidOfflineOut').textContent = u;
+      document.getElementById('uuidOfflineTrim').textContent = 'Trimmed: ' + u.replace(/-/g, '');
+    }
+    async function lookupOnlineUuid() {
+      const name = document.getElementById('uuidUser').value.trim();
+      if (!name) return;
+      document.getElementById('uuidOnlineOut').textContent = 'Looking up...';
+      try {
+        const res = await fetch(`https://playerdb.co/api/player/minecraft/${encodeURIComponent(name)}`);
+        const data = await res.json();
+        if (data.success && data.data?.player) {
+          document.getElementById('uuidOnlineOut').textContent = data.data.player.id;
+          document.getElementById('uuidOnlineNote').textContent = 'Username: ' + data.data.player.username;
+        } else {
+          document.getElementById('uuidOnlineOut').textContent = 'Not found';
+          document.getElementById('uuidOnlineNote').textContent = 'No Mojang account with that name';
+        }
+      } catch {
+        document.getElementById('uuidOnlineOut').textContent = 'Lookup unavailable';
+        document.getElementById('uuidOnlineNote').textContent = 'Network/CORS blocked or offline';
+      }
+    }
+
+    // ---------- 9. Item /give Builder ----------
+    function updateGive() {
+      const target = document.getElementById('giveTarget').value || '@p';
+      const item = document.getElementById('giveItem').value;
+      const count = document.getElementById('giveCount').value || 1;
+      const name = document.getElementById('giveName').value.trim();
+      const lore = document.getElementById('giveLore').value.trim();
+      const e1 = document.getElementById('giveE1').value, e1l = document.getElementById('giveE1L').value;
+      const e2 = document.getElementById('giveE2').value, e2l = document.getElementById('giveE2L').value;
+      const unb = document.getElementById('giveUnbreak').checked;
+      const comps = [];
+      if (name) comps.push(`custom_name='{"text":"${name}","italic":false}'`);
+      if (lore) comps.push(`lore=['{"text":"${lore}","color":"gray","italic":false}']`);
+      const ench = [];
+      if (e1) ench.push(`${e1}:${e1l}`);
+      if (e2) ench.push(`${e2}:${e2l}`);
+      if (ench.length) comps.push(`enchantments={levels:{${ench.join(',')}}}`);
+      if (unb) comps.push('unbreakable={}');
+      document.getElementById('giveOut').textContent = `/give ${target} minecraft:${item}${comps.length ? '[' + comps.join(',') + ']' : ''} ${count}`;
+    }
+    ['giveTarget','giveItem','giveCount','giveName','giveLore','giveE1','giveE1L','giveE2','giveE2L','giveUnbreak'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateGive);
+    });
+
+    // ---------- 10. Nether & Coords ----------
+    let coordLock = false;
+    function updateCoords(from) {
+      if (coordLock) return; coordLock = true;
+      let ox = +document.getElementById('owX').value || 0;
+      let oy = +document.getElementById('owY').value || 64;
+      let oz = +document.getElementById('owZ').value || 0;
+      let nx = +document.getElementById('neX').value || 0;
+      let ny = +document.getElementById('neY').value || 64;
+      let nz = +document.getElementById('neZ').value || 0;
+      if (from === 'ow') {
+        nx = Math.floor(ox / 8); nz = Math.floor(oz / 8); ny = oy;
+        document.getElementById('neX').value = nx; document.getElementById('neY').value = ny; document.getElementById('neZ').value = nz;
+      } else {
+        ox = nx * 8; oz = nz * 8; oy = ny;
+        document.getElementById('owX').value = ox; document.getElementById('owY').value = oy; document.getElementById('owZ').value = oz;
+      }
+      const cx = Math.floor(ox / 16), cz = Math.floor(oz / 16);
+      document.getElementById('chunkOut').textContent = `${cx}, ${cz}`;
+      document.getElementById('regionOut').textContent = `r.${Math.floor(cx / 32)}.${Math.floor(cz / 32)}.mca`;
+      const dist = Math.round(Math.hypot(ox, oz));
+      document.getElementById('distOut').textContent = `${dist.toLocaleString()} blocks`;
+      document.getElementById('travelOut').textContent = `~${Math.round(dist / 30)}s Elytra (~30 b/s)`;
+      coordLock = false;
+    }
+    ['owX','owY','owZ'].forEach(id => document.getElementById(id).addEventListener('input', () => updateCoords('ow')));
+    ['neX','neY','neZ'].forEach(id => document.getElementById(id).addEventListener('input', () => updateCoords('ne')));
+
+    // ---------- 11. Tick & Time Converter ----------
+    function setTicks(t) {
+      document.getElementById('tkTicks').value = Math.round(t);
+      document.getElementById('tkSec').value = +(t / 20).toFixed(2);
+      document.getElementById('tkMin').value = +(t / 1200).toFixed(3);
+      document.getElementById('tkDays').value = +(t / 24000).toFixed(4);
+    }
+    document.getElementById('tkTicks').addEventListener('input', e => setTicks(+e.target.value || 0));
+    document.getElementById('tkSec').addEventListener('input', e => setTicks((+e.target.value || 0) * 20));
+    document.getElementById('tkMin').addEventListener('input', e => setTicks((+e.target.value || 0) * 1200));
+    document.getElementById('tkDays').addEventListener('input', e => setTicks((+e.target.value || 0) * 24000));
+
+    // ---------- 12. Slime Chunk Finder (BigInt exact Java LCG) ----------
+    function isSlimeChunk(seedStr, cx, cz) {
+      let seed;
+      try { seed = BigInt(seedStr || '0'); } catch { return false; }
+      const x = BigInt(cx), z = BigInt(cz);
+      const mask = (1n << 48n) - 1n;
+      let s = (seed + (x * x * 4987142n) + (x * 5947611n) + (z * z * 4392871n) + (z * 389711n)) ^ 987234911n;
+      s = (s ^ 25214903917n) & mask;
+      let r, val;
+      do {
+        s = (s * 25214903917n + 11n) & mask;
+        r = Number(s >> 17n);
+        val = r % 10;
+      } while (r - val + 9 < 0);
+      return val === 0;
+    }
+    function updateSlime() {
+      const seed = document.getElementById('slimeSeed').value.trim();
+      const bx = +document.getElementById('slimeX').value || 0;
+      const bz = +document.getElementById('slimeZ').value || 0;
+      const cx = Math.floor(bx / 16), cz = Math.floor(bz / 16);
+      const ok = isSlimeChunk(seed, cx, cz);
+      const res = document.getElementById('slimeResult');
+      res.className = 'alert ' + (ok ? 'alert-ok' : 'alert-warn');
+      res.textContent = `Chunk (${cx}, ${cz}) is ${ok ? 'a SLIME CHUNK! 🟩' : 'NOT a slime chunk.'}`;
+      document.getElementById('slimeBounds').textContent = `${(cx - 9) * 16} to ${(cx + 9) * 16 + 15} (X), ${(cz - 9) * 16} to ${(cz + 9) * 16 + 15} (Z)`;
+      const grid = document.getElementById('slimeGrid');
+      grid.innerHTML = '';
+      for (let dz = -4; dz <= 4; dz++) {
+        for (let dx = -4; dx <= 4; dx++) {
+          const cell = document.createElement('div');
+          const slime = isSlimeChunk(seed, cx + dx, cz + dz);
+          cell.className = 'chunk-cell' + (slime ? ' slime' : '') + (dx === 0 && dz === 0 ? ' center' : '');
+          cell.textContent = `${cx + dx},${cz + dz}`;
+          cell.title = `Chunk (${cx + dx}, ${cz + dz}) — ${slime ? 'Slime Chunk' : 'Normal'}`;
+          grid.appendChild(cell);
+        }
+      }
+    }
+    ['slimeSeed','slimeX','slimeZ'].forEach(id => document.getElementById(id).addEventListener('input', updateSlime));
+
+    // ---------- 13. Decimal Color Calc ----------
+    function syncColor(from) {
+      let hex = document.getElementById('colHex').value.trim();
+      if (from === 'picker') hex = document.getElementById('colPicker').value;
+      if (from === 'dec') {
+        const d = Math.max(0, Math.min(16777215, +document.getElementById('colDec').value || 0));
+        hex = '#' + d.toString(16).padStart(6, '0');
+      }
+      if (/^#?[0-9a-f]{6}$/i.test(hex)) {
+        if (!hex.startsWith('#')) hex = '#' + hex;
+        const dec = parseInt(hex.slice(1), 16);
+        const [r, g, b] = hexToRgb(hex);
+        document.getElementById('colPicker').value = hex;
+        document.getElementById('colHex').value = hex.toLowerCase();
+        document.getElementById('colDec').value = dec;
+        document.getElementById('colArmor').textContent = `[dyed_color=${dec}]`;
+        document.getElementById('colRgb').textContent = `rgb(${r}, ${g}, ${b})`;
+      }
+    }
+    document.getElementById('colPicker').addEventListener('input', () => syncColor('picker'));
+    document.getElementById('colHex').addEventListener('input', () => syncColor('hex'));
+    document.getElementById('colDec').addEventListener('input', () => syncColor('dec'));
+
+    // ---------- 14. Live Server Status ----------
+    async function checkServerStatus() {
+      const host = document.getElementById('stHost').value.trim();
+      const ed = document.getElementById('stEdition').value;
+      const box = document.getElementById('statusResult');
+      if (!host) return;
+      box.innerHTML = `<div class="card">Checking <strong>${host}</strong>...</div>`;
+      try {
+        const url = ed === 'bedrock'
+          ? `https://api.mcsrvstat.us/bedrock/3/${encodeURIComponent(host)}`
+          : `https://api.mcsrvstat.us/3/${encodeURIComponent(host)}`;
+        const r = await fetch(url);
+        const d = await r.json();
+        if (d.online) {
+          box.innerHTML = `<div class="card"><div class="grid-3">
+            <div class="stat-box"><div class="stat-label">Status</div><div class="stat-val" style="color:#34d399;">ONLINE</div><div class="stat-sub">${d.hostname || host}</div></div>
+            <div class="stat-box"><div class="stat-label">Players</div><div class="stat-val">${d.players?.online ?? 0} / ${d.players?.max ?? '?'}</div></div>
+            <div class="stat-box"><div class="stat-label">Version</div><div class="stat-val" style="font-size:15px;">${d.version || 'Unknown'}</div></div>
+          </div><div class="alert alert-ok" style="margin-top:12px;">${(d.motd?.clean || []).join('<br>') || 'No MOTD'}</div></div>`;
+        } else {
+          box.innerHTML = `<div class="card"><div class="alert alert-err">Server <strong>${host}</strong> appears to be offline or unreachable.</div></div>`;
+        }
+      } catch {
+        box.innerHTML = `<div class="card"><div class="alert alert-err">Failed to reach api.mcsrvstat.us (offline or blocked).</div></div>`;
+      }
+    }
+
+    // ---------- 15. YAML / JSON / TOML Validator ----------
+    function validateConfig() {
+      const fmt = document.getElementById('valFormat').value;
+      const txt = document.getElementById('valInput').value;
+      const out = document.getElementById('valResult');
+      if (fmt === 'json') {
+        try { JSON.parse(txt); out.innerHTML = '<div class="alert alert-ok">✅ Valid JSON!</div>'; }
+        catch (e) { out.innerHTML = `<div class="alert alert-err">❌ JSON Error: ${e.message}</div>`; }
+        return;
+      }
+      const issues = [];
+      txt.split('\n').forEach((line, idx) => {
+        if (fmt === 'yaml' && /\t/.test(line)) issues.push(`Line ${idx+1}: Tab character found (use spaces in YAML).`);
+        const sq = (line.match(/'/g) || []).length;
+        const dq = (line.match(/"/g) || []).length;
+        if (sq % 2 !== 0 && !line.trim().startsWith('#')) issues.push(`Line ${idx+1}: Unclosed single quote.`);
+        if (dq % 2 !== 0 && !line.trim().startsWith('#')) issues.push(`Line ${idx+1}: Unclosed double quote.`);
+      });
+      if (issues.length) out.innerHTML = `<div class="alert alert-warn">⚠️ Issues found:<br>${issues.join('<br>')}</div>`;
+      else out.innerHTML = `<div class="alert alert-ok">✅ No common ${fmt.toUpperCase()} syntax issues detected!</div>`;
+    }
+    function formatJsonConfig() {
+      try {
+        const el = document.getElementById('valInput');
+        el.value = JSON.stringify(JSON.parse(el.value), null, 2);
+        document.getElementById('valFormat').value = 'json';
+        validateConfig();
+      } catch (e) {
+        document.getElementById('valResult').innerHTML = `<div class="alert alert-err">❌ Cannot format invalid JSON: ${e.message}</div>`;
+      }
+    }
+
+    // ---------- 16. Log Cleaner ----------
+    function updateLogs() {
+      const raw = document.getElementById('logInput').value;
+      const filter = document.getElementById('logFilter').value;
+      const redact = document.getElementById('logRedact').checked;
+      const out = document.getElementById('logOutput');
+      const lines = raw.split('\n').filter(l => {
+        if (filter === 'ERROR') return /ERROR|Exception|Caused by/i.test(l);
+        if (filter === 'WARN_ERR') return /WARN|ERROR|Exception/i.test(l);
+        if (filter === 'INFO') return /INFO/i.test(l);
+        return true;
+      }).map(l => {
+        if (redact) l = l.replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[REDACTED_IP]');
+        return l;
+      });
+      out.innerHTML = lines.map(l => {
+        const safe = l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const cls = /ERROR|Exception/i.test(l) ? 'log-err' : /WARN/i.test(l) ? 'log-warn' : /INFO/i.test(l) ? 'log-info' : 'log-dim';
+        return `<div class="${cls}">${safe || ' '}</div>`;
+      }).join('');
+    }
+    ['logInput','logFilter','logRedact'].forEach(id => document.getElementById(id).addEventListener('input', updateLogs));
+
+    // ---------- Init All Tools ----------
+    updateMotd();
+    updateRam();
+    renderPropsForm();
+    updatePropsOut();
+    updateWl();
+    updateCommands();
+    updateGradient();
+    calcOfflineUuid();
+    updateGive();
+    updateCoords('ow');
+    setTicks(24000);
+    updateSlime();
+    syncColor('picker');
+    validateConfig();
+    updateLogs();
+  </script>
+</body>
+</html>
